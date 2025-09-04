@@ -51,12 +51,14 @@ docker build -t petclinic-app .
 ### Run the Petclinic Container:
 
 ```
-docker run -d --name petclinic-app-mysql \
+# docker run -d --name petclinic-app-mysql \
   --network petclinic-net \
   -p 8080:8080 \
   spring-petclinic:v03
 
+# docker run -e MYSQL_URL=jdbc:mysql://mysql:3306/petclinic -e SPRING_PROFILES_ACTIVE=mysql --network petclinic-net --name petclinic-app -p 8080:8080 petclinic-app
   ```
+
 
 ### you can use the below command to list the image, containers and  network.
 ```

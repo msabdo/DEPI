@@ -1,0 +1,163 @@
+version: '3.8'
+
+services:
+
+  # Application 1 with the Mysql database
+  App01:
+    image: spring-petclinic:v03
+    container_name: Petclinic-App01
+
+    # env_file: data.env
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      SPRING_DATASOURCE_URL: dbc:mysql://mysql:3306/petclinic 
+      SPRING_DATASOURCE_USERNAME: petclinic
+      SPRING_DATASOURCE_PASSWORD: petclinic
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+
+
+    ports:
+      - 8081:8080
+
+
+    networks:
+      Frontend_with_mysql:
+        ipv4_address: 172.10.0.11
+
+      Backend1_with_mysql:
+        ipv4_address: 10.0.0.11
+
+#############################################################################################
+  # Application 2 with the Mysql database
+  App02:
+    image: spring-petclinic:v03
+    container_name: Petclinic-App02
+
+    # env_file: data.env
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      SPRING_DATASOURCE_URL: dbc:mysql://mysql:3306/petclinic 
+      SPRING_DATASOURCE_USERNAME: petclinic
+      SPRING_DATASOURCE_PASSWORD: petclinic
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+
+
+    ports:
+      - 8082:8080
+
+    networks:
+      Frontend_with_mysql:
+        ipv4_address: 172.10.0.12
+          
+      Backend1_with_mysql:
+        ipv4_address: 10.0.0.12
+
+
+################################################################################################
+# Mysql database configuration
+  Mysql_DB:
+
+    image: mysql:8.0
+    container_name: mysql_DB
+
+    # env_file: data.env
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: petclinic
+      MYSQL_USER: petclinic
+      MYSQL_PASSWORD: petclinic
+
+    ports:
+      - 3306:3306
+
+    networks:
+      Backend1_with_mysql: 
+        ipv4_address: 10.0.0.20
+
+    # volumes:
+    #   - Mysql_DB_vol: /var/lib/mysql
+
+###############################################################################################
+
+  # Application 3 with the Postgres database
+  App03:
+    image: spring-petclinic:v03
+    container_name: Petclinic-App03
+
+    # env_file: data.env
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/petclinic
+      SPRING_DATASOURCE_USERNAME: petclinic
+      SPRING_DATASOURCE_PASSWORD: petclinic
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+
+    ports:
+      - 8083:8080
+
+    networks:
+      Frontend2_with_postgres:
+        ipv4_address: 172.11.0.13
+
+      Backend2_with_postgres:
+        ipv4_address: 11.0.0.13
+
+
+#################################################################################################
+# Postgres database configuration
+  Postegres_DB:
+
+    image: postgres:13
+    container_name: postgres_DB
+
+    # env_file: data.env
+    environment:
+      POSTGRES_DB: petclinic
+      POSTGRES_USER: petclinic
+      POSTGRES_PASSWORD: petclinic
+
+    ports:
+      - 5432:5432
+
+    networks:
+      Backend2_with_postgres:
+        ipv4_address: 11.0.0.20
+
+    volumes:
+      - Postegres_DB_vol: /var/lib/postgres
+
+# creating the Frontend and Backend networks
+networks:
+
+  Frontend_with_mysql:
+    ipam:
+      config:
+        - subnet: 172.10.0.0/24
+        - gateway: 172.10.0.1
+
+  Frontend2_with_postgres:
+    ipam:
+      config:
+        - subnet: 172.11.0.0/24
+        - gateway: 172.11.0.1
+
+
+  Backend1_with_mysql:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.0.0.0/24
+        - gateway: 10.0.0.1
+
+  Backend2_with_postgres:
+    internal: true
+    ipam:
+      config:
+        - subnet: 11.0.0.0/24
+        - gateway: 11.0.0.1
+
+
+# creating the databases volumes
+volumes:
+  - Mysql_DB_vol:
+  - Postegres_DB_vol:

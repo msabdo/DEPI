@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  web:
+    image: nginx:alpine
+    container_name: nginx-containerTest
+    volumes:
+      - app_data:/usr/share/nginx/html
+      - ./config:/etc/nginx/config.d
+      # - /tmp:
+
+
+  db:
+    image: postgres:13
+    container_name: postgres-containerTest
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      # - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+volumes:
+  app_data:
+    driver: local
+  
+  db_data:
+    driver: local
